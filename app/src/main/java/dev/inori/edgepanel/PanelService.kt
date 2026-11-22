@@ -30,8 +30,8 @@ class PanelService : AccessibilityService() {
     // ---- tweak these ----
     private val onRight = true            // false = left edge
     private val edgeInsetDp = 0           // gap between screen edge and handle (0 = flush with the edge)
-    private val handleWidthDp = 36        // touch area width
-    private val handleHeightDp = 200      // touch area height
+    private val handleWidthDp = 5
+    private val handleHeightDp = 80
     private val openOnSwipe = false       // inward swipe also opens, but on the very edge it collides with the back gesture
     private val swipeThresholdDp = 14     // inward swipe distance (only used if openOnSwipe = true)
     private val panelEdgePadDp = 24       // extra padding on the edge side of the panel, keeps sliders clear of the back-gesture zone
@@ -235,6 +235,7 @@ class PanelService : AccessibilityService() {
         ).apply {
             gravity = edge or Gravity.CENTER_VERTICAL
             x = 0
+            y = handleLp?.y ?: 0
         }
         wm.addView(root, lp)
         panel = root
