@@ -1,4 +1,11 @@
 <resources>
     <string name="app_name">Edge Panel</string>
     <string name="service_description">Shows a side panel with volume sliders, screenshot, lock screen and the power menu.</string>
+    <string name="accessibility_title">Accessibility service</string>
+    <string name="accessibility_summary">Required for the edge handle and system shortcuts.</string>
+    <string name="notification_title">Do Not Disturb access</string>
+    <string name="notification_summary">Optional. Allows Ring volume to reach silent.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="status_enabled">Enabled</string>
+    <string name="status_not_enabled">Not enabled</string>
 </resources>

@@ -2,6 +2,7 @@ package dev.inori.edgepanel
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
@@ -30,17 +31,20 @@ class PanelService : AccessibilityService() {
     // ---- tweak these ----
     private val onRight = true            // false = left edge
     private val edgeInsetDp = 0           // gap between screen edge and handle (0 = flush with the edge)
-    private val handleWidthDp = 16
+    private val handleWidthDp = 24
     private val handleHeightDp = 80
+    private val handleEdgeMarginDp = 16
     private val openOnSwipe = false       // inward swipe also opens, but on the very edge it collides with the back gesture
     private val swipeThresholdDp = 14     // inward swipe distance (only used if openOnSwipe = true)
     private val panelEdgePadDp = 24       // extra padding on the edge side of the panel, keeps sliders clear of the back-gesture zone
-    private val panelWidthDp = 196
+    private val panelMinWidthDp = 196
+    private val panelMaxWidthDp = 320
     private val colorPanel = 0xF2262628.toInt()
     private val colorTrack = 0xFF444446.toInt()
     private val colorButton = 0xFF3A3A3C.toInt()
     private val colorAccent = 0xFF2BC670.toInt()
-    private val colorHandle = 0xCCFFFFFF.toInt()
+    private val colorHandle = 0xFF202124.toInt()
+    private val colorHandleOutline = 0xE6FFFFFF.toInt()
     // ---------------------
 
     private lateinit var wm: WindowManager
@@ -64,6 +68,21 @@ class PanelService : AccessibilityService() {
         addHandle()
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        density = resources.displayMetrics.density
+        val lp = handleLp ?: return
+        val prefs = getSharedPreferences("panel", Context.MODE_PRIVATE)
+        lp.y = if (newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            0
+        } else {
+            prefs.getInt("handleYPortrait", prefs.getInt("handleY", 0))
+                .coerceIn(-maxHandleOffset(), maxHandleOffset())
+        }
+        wm.updateViewLayout(handle, lp)
+        if (panel != null) hidePanel()
+    }
+
     // ---------------------------------------------------------------- handle
 
     private fun addHandle() {
@@ -74,10 +93,17 @@ class PanelService : AccessibilityService() {
         pill.background = GradientDrawable().apply {
             setColor(colorHandle)
             cornerRadius = dp(2).toFloat()
+            setStroke(dp(1), colorHandleOutline)
         }
         box.addView(pill, FrameLayout.LayoutParams(dp(5), dp(80), edge or Gravity.CENTER_VERTICAL))
         box.alpha = IDLE_ALPHA
 
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val savedY = if (landscape) {
+            0
+        } else {
+            prefs.getInt("handleYPortrait", prefs.getInt("handleY", 0))
+        }
         val lp = WindowManager.LayoutParams(
             dp(handleWidthDp), dp(handleHeightDp),
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -88,7 +114,7 @@ class PanelService : AccessibilityService() {
         ).apply {
             gravity = edge or Gravity.CENTER_VERTICAL
             x = dp(edgeInsetDp)
-            y = prefs.getInt("handleY", 0)
+            y = savedY.coerceIn(-maxHandleOffset(), maxHandleOffset())
         }
 
         attachHandleTouch(box, lp)
@@ -100,7 +126,6 @@ class PanelService : AccessibilityService() {
     /** Tap or swipe inward = open. Long-press then drag = move the handle up/down. */
     private fun attachHandleTouch(v: View, lp: WindowManager.LayoutParams) {
         val slop = ViewConfiguration.get(this).scaledTouchSlop
-        val maxY = resources.displayMetrics.heightPixels / 2 - dp(handleHeightDp) / 2
         var downX = 0f
         var downY = 0f
         var startOffset = 0
@@ -128,6 +153,7 @@ class PanelService : AccessibilityService() {
                     val dx = (downX - e.rawX) * sign
                     val dy = e.rawY - downY
                     if (moving) {
+                        val maxY = maxHandleOffset()
                         lp.y = (startOffset + dy.toInt()).coerceIn(-maxY, maxY)
                         wm.updateViewLayout(v, lp)
                     } else {
@@ -144,8 +170,15 @@ class PanelService : AccessibilityService() {
                 MotionEvent.ACTION_UP -> {
                     ui.removeCallbacks(longPress)
                     if (moving) {
-                        getSharedPreferences("panel", Context.MODE_PRIVATE)
-                            .edit().putInt("handleY", lp.y).apply()
+                        if (resources.configuration.orientation !=
+                            Configuration.ORIENTATION_LANDSCAPE
+                        ) {
+                            getSharedPreferences("panel", Context.MODE_PRIVATE)
+                                .edit()
+                                .putInt("handleYPortrait", lp.y)
+                                .putInt("handleY", lp.y)
+                                .apply()
+                        }
                     } else if (!moved) {
                         showPanel() // plain tap
                     }
@@ -225,7 +258,7 @@ class PanelService : AccessibilityService() {
         root.addView(row)
 
         val lp = WindowManager.LayoutParams(
-            dp(panelWidthDp), WindowManager.LayoutParams.WRAP_CONTENT,
+            panelWidthPx(), WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
@@ -243,6 +276,22 @@ class PanelService : AccessibilityService() {
         root.alpha = 0f
         root.translationX = (dp(60) * sign).toFloat()
         root.animate().alpha(1f).translationX(0f).setDuration(140).start()
+    }
+
+    private fun maxHandleOffset(): Int {
+        val screenHeight = resources.displayMetrics.heightPixels
+        val panelHeight = dp(200)
+        val reserved = maxOf(dp(handleHeightDp), panelHeight) / 2 + dp(handleEdgeMarginDp)
+        return maxOf(0, screenHeight / 2 - reserved)
+    }
+
+    private fun panelWidthPx(): Int {
+        val screenWidth = resources.displayMetrics.widthPixels
+        val preferred = (screenWidth * 0.3f).toInt().coerceIn(
+            dp(panelMinWidthDp),
+            dp(panelMaxWidthDp)
+        )
+        return preferred.coerceAtMost(screenWidth - dp(16))
     }
 
     private fun actionButton(iconRes: Int, label: String, onClick: () -> Any?) =

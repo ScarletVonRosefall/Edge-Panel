@@ -36,6 +36,14 @@ android {
     }
 }
 
+android.applicationVariants.all {
+    val variant = this
+    outputs.all {
+        val apkOutput = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+        apkOutput.outputFileName = "Edge-Panel-${variant.name}.apk"
+    }
+}
+
 dependencies {
     // none on purpose: smaller APK, less RAM
 }
