@@ -1,11 +1,20 @@
 <resources>
     <string name="app_name">Edge Panel</string>
-    <string name="service_description">Shows a side panel with volume sliders, screenshot, lock screen and the power menu.</string>
+    <string name="service_description">Shows the Edge Panel overlay.</string>
     <string name="accessibility_title">Accessibility service</string>
-    <string name="accessibility_summary">Required for the edge handle and system shortcuts.</string>
+    <string name="accessibility_summary">Required to display the edge handle and use panel actions.</string>
     <string name="notification_title">Do Not Disturb access</string>
-    <string name="notification_summary">Optional. Allows Ring volume to reach silent.</string>
+    <string name="notification_summary">Allows notification volume to reach silent.</string>
     <string name="open_settings">Open settings</string>
     <string name="status_enabled">Enabled</string>
     <string name="status_not_enabled">Not enabled</string>
+    <string name="screenshot_failed">Screenshot failed.</string>
+    <string name="expand_volumes">Show notification and alarm volume</string>
+    <string name="collapse_volumes">Hide notification and alarm volume</string>
+    <string name="media_volume">Media volume</string>
+    <string name="notification_volume">Notification volume</string>
+    <string name="alarm_volume">Alarm volume</string>
+    <string name="boot_menu">Boot menu</string>
+    <string name="volume_permission_required">Grant Do Not Disturb access for notification volume.</string>
+    <string name="handle_attach_failed">Edge handle unavailable. Reopen Accessibility settings.</string>
 </resources>

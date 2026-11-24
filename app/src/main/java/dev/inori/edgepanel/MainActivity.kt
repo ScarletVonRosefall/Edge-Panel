@@ -98,7 +98,6 @@ class MainActivity : Activity() {
         ).orEmpty().split(':')
         val serviceName = ComponentName(this, PanelService::class.java).flattenToString()
         setStatus(accessibilityStatus, serviceName in enabledServices)
-
         val notificationManager = getSystemService(NotificationManager::class.java)
         setStatus(notificationStatus, notificationManager.isNotificationPolicyAccessGranted)
     }
