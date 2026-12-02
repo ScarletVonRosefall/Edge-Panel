@@ -3,8 +3,6 @@
     <string name="service_description">Shows the Edge Panel overlay.</string>
     <string name="accessibility_title">Accessibility service</string>
     <string name="accessibility_summary">Required to display the edge handle and use panel actions.</string>
-    <string name="notification_title">Do Not Disturb access</string>
-    <string name="notification_summary">Allows notification volume to reach silent.</string>
     <string name="open_settings">Open settings</string>
     <string name="status_enabled">Enabled</string>
     <string name="status_not_enabled">Not enabled</string>
@@ -14,7 +12,13 @@
     <string name="media_volume">Media volume</string>
     <string name="notification_volume">Notification volume</string>
     <string name="alarm_volume">Alarm volume</string>
-    <string name="boot_menu">Boot menu</string>
-    <string name="volume_permission_required">Grant Do Not Disturb access for notification volume.</string>
+    <string name="boot_menu">Power menu</string>
+    <string name="ringer_mode">Notification sound mode</string>
+    <string name="ringer_sound">Sound on</string>
+    <string name="ringer_vibrate">Vibrate when silent</string>
+    <string name="ringer_silent">Silent, no vibration</string>
+    <string name="ringer_call_vibrate">Sound + vibrate for calls</string>
+    <string name="volume_permission_required">System blocked volume change.</string>
+    <string name="audio_change_failed">System blocked sound mode change.</string>
     <string name="handle_attach_failed">Edge handle unavailable. Reopen Accessibility settings.</string>
 </resources>

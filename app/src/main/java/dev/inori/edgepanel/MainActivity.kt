@@ -1,7 +1,6 @@
 package dev.inori.edgepanel
 
 import android.app.Activity
-import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -25,7 +24,6 @@ class MainActivity : Activity() {
     private val mutedColor = 0xFF747D86.toInt()
     private val accentColor = 0xFF11A879.toInt()
     private lateinit var accessibilityStatus: TextView
-    private lateinit var notificationStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,22 +44,6 @@ class MainActivity : Activity() {
         ) {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }, topMargin(26))
-
-        content.addView(divider(), LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            dp(1)
-        ).apply {
-            topMargin = dp(2)
-        })
-
-        notificationStatus = statusView()
-        content.addView(settingRow(
-            R.string.notification_title,
-            R.string.notification_summary,
-            notificationStatus
-        ) {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-        }, topMargin(2))
 
         val tablet = resources.configuration.smallestScreenWidthDp >= 600
         val scrollWidth = if (tablet) {
@@ -98,8 +80,6 @@ class MainActivity : Activity() {
         ).orEmpty().split(':')
         val serviceName = ComponentName(this, PanelService::class.java).flattenToString()
         setStatus(accessibilityStatus, serviceName in enabledServices)
-        val notificationManager = getSystemService(NotificationManager::class.java)
-        setStatus(notificationStatus, notificationManager.isNotificationPolicyAccessGranted)
     }
 
     private fun settingRow(
@@ -131,10 +111,6 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             contentDescription = getString(R.string.open_settings)
         }, LinearLayout.LayoutParams(dp(32), dp(44)))
-    }
-
-    private fun divider() = View(this).apply {
-        setBackgroundColor(0xFFE5E8EB.toInt())
     }
 
     private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =

@@ -10,6 +10,7 @@ import android.graphics.drawable.Drawable
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
+import kotlin.math.roundToInt
 
 /** Loads a vector icon tinted white. Returns null instead of crashing if it can't be loaded. */
 fun loadWhiteIcon(ctx: Context, res: Int): Drawable? = try {
@@ -24,7 +25,8 @@ class PillSlider(
     iconRes: Int,
     private val trackColor: Int,
     private val fillColor: Int,
-    private val vertical: Boolean = false
+    private val vertical: Boolean = false,
+    private val showValue: Boolean = false
 ) : View(context) {
 
     var max = 15
@@ -34,6 +36,11 @@ class PillSlider(
             invalidate()
         }
     var onChange: ((Int) -> Unit)? = null
+
+    fun setVolume(current: Int, maximum: Int) {
+        max = maximum.coerceAtLeast(0)
+        value = current
+    }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
@@ -69,6 +76,7 @@ class PillSlider(
             it.setBounds(left, top, left + s, top + s)
             it.draw(c)
         }
+        if (showValue) drawVolumeValue(c, w, h)
     }
 
     private fun drawVertical(c: Canvas) {
@@ -97,7 +105,7 @@ class PillSlider(
             resources.displayMetrics
         )
         paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
-        val percent = if (max > 0) (value * 100 / max) else 0
+        val percent = volumePercent()
         val textBaseline = h * 0.4f - (paint.ascent() + paint.descent()) / 2
         c.drawText(percent.toString(), w / 2, textBaseline, paint)
 
@@ -109,6 +117,26 @@ class PillSlider(
             it.draw(c)
         }
     }
+
+    private fun drawVolumeValue(c: Canvas, w: Float, h: Float) {
+        paint.color = Color.WHITE
+        paint.textAlign = Paint.Align.RIGHT
+        paint.textSize = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_SP,
+            11f,
+            resources.displayMetrics
+        )
+        paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
+        val textBaseline = h / 2 - (paint.ascent() + paint.descent()) / 2
+        c.drawText("${volumePercent()}%", w - h * 0.2f, textBaseline, paint)
+    }
+
+    private fun volumePercent(): Int =
+        if (max > 0) {
+            ((value * 100f / max / 5f).roundToInt() * 5).coerceIn(0, 100)
+        } else {
+            0
+        }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
